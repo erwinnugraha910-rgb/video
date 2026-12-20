@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>KodeVideo Studio — HTML Bebas ke Video 4K</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --panel: #111827;
+      --panel-alt: #0d1322;
+      --border: #1f2937;
+      --border-focus: #38bdf8;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #6366f1;
+      --danger: #f43f5e;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: var(--sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* Header ringkas & aman di notch HP */
+    header {
+      background-color: #0b1120;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      padding-top: calc(10px + env(safe-area-inset-top, 0px));
+      padding-left: calc(14px + env(safe-area-inset-left, 0px));
+      padding-right: calc(14px + env(safe-area-inset-right, 0px));
+    }
+    .header-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #090d16;
+      font-weight: 900;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .brand h1 { font-size: 15px; font-weight: 700; color: #fff; line-height: 1.2; }
+    .brand p { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60vw; }
+    .badge {
+      font-size: 11px;
+      font-family: var(--mono);
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      padding: 5px 9px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    /* Tab navigasi khusus HP */
+    .mobile-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      width: 100%;
+    }
+    .tab-btn {
+      min-height: 44px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #172554;
+      border-color: var(--accent);
+      color: #e0f2fe;
+    }
+
+    /* Tata letak Mobile-First: Preview atas -> Tab -> Editor/Pengaturan */
+    main {
+      flex: 1;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px;
+      padding-left: calc(12px + env(safe-area-inset-left, 0px));
+      padding-right: calc(12px + env(safe-area-inset-right, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+    /* Di layar HP, sembunyikan panel tab yang tidak aktif */
+    @media (max-width: 768px) {
+      .tab-panel { display: none; }
+      .tab-panel.active { display: block; }
+      .brand p { display: none; }
+    }
+
+    /* Di layar Desktop (> 768px), tampilkan 2 kolom penuh tanpa tab */
+    @media (min-width: 769px) {
+      header { padding: 12px 18px; }
+      .brand h1 { font-size: 16px; }
+      .brand p { display: block; font-size: 12px; }
+      main {
+        padding: 16px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        align-items: start;
+      }
+      .mobile-tabs { display: none; }
+      .col-preview { order: 2; }
+      .col-editor { order: 1; }
+      .tab-panel { display: block !important; }
+    }
+
+    .card {
+      background-color: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      width: 100%;
+      min-width: 0;
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Kontrol & Input ramah sentuhan (min-height 44px, font-size 16px anti-zoom) */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 560px) {
+      .controls-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .field label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    select, input[type="number"] {
+      width: 100%;
+      min-height: 44px;
+      background-color: var(--panel-alt);
+      border: 1px solid #2b3548;
+      color: #f8fafc;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 15px;
+      outline: none;
+    }
+    select:focus, input[type="number"]:focus, textarea:focus {
+      border-color: var(--border-focus);
+    }
+
+    .info-bar {
+      margin-top: 10px;
+      padding: 9px 10px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px 12px;
+      font-size: 12px;
+      font-family: var(--mono);
+      color: var(--muted);
+    }
+    .info-bar strong { color: #e2e8f0; }
+
+    /* Editor Kode HTML Bebas */
+    .editor-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      line-height: 1.45;
+    }
+    .editor-hint code {
+      font-family: var(--mono);
+      color: var(--accent);
+      background: var(--panel-alt);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .editor-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      width: 100%;
+    }
+    .editor-toolbar select { flex: 1 1 160px; font-size: 14px; }
+    #codeEditor {
+      width: 100%;
+      min-height: 280px;
+      background-color: #060913;
+      color: #bae6fd;
+      border: 1px solid #263044;
+      border-radius: 10px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 14px;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+      tab-size: 2;
+      margin-top: 8px;
+    }
+    @media (min-width: 769px) {
+      #codeEditor { min-height: 390px; }
+    }
+    #errorBox {
+      display: none;
+      margin-top: 8px;
+      padding: 10px 12px;
+      background: #2a0f18;
+      border: 1px solid #881337;
+      border-radius: 9px;
+      color: #fecdd3;
+      font-family: var(--mono);
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 160px;
+      overflow-y: auto;
+    }
+    .note-box {
+      margin-top: 10px;
+      padding: 9px 11px;
+      background: #0c1729;
+      border: 1px solid #1e3a5f;
+      border-radius: 9px;
+      font-size: 12px;
+      color: #93c5fd;
+      line-height: 1.45;
+    }
+
+    /* Stage Preview iframe yang diskalakan ringan & pas di layar HP */
+    .preview-stage {
+      width: 100%;
+      height: clamp(220px, 42dvh, 360px);
+      background-color: #050811;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .preview-stage:fullscreen {
+      width: 100vw;
+      height: 100vh;
+      border-radius: 0;
+      border: none;
+      background: #000;
+    }
+    #previewFrame {
+      border: 1px solid #1e293b;
+      background: #000;
+      border-radius: 4px;
+      transform-origin: center center;
+      flex-shrink: 0;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+    #recIndicator {
+      display: none;
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--mono);
+      padding: 5px 10px;
+      border-radius: 999px;
+      z-index: 10;
+    }
+    #modeBadge {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(9, 13, 22, 0.88);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 10.5px;
+      font-family: var(--mono);
+      padding: 3px 8px;
+      border-radius: 6px;
+      z-index: 10;
+      max-width: calc(100% - 16px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Progress Bar */
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-family: var(--mono);
+      color: var(--muted);
+      margin: 10px 0 6px;
+    }
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      transition: width 60ms linear;
+    }
+
+    /* Tombol ramah sentuhan (min-height 44px) */
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .preview-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .preview-controls .btn-primary {
+      grid-column: span 2;
+    }
+    @media (min-width: 520px) {
+      .preview-controls {
+        grid-template-columns: 1.4fr 1fr 1fr;
+      }
+      .preview-controls .btn-primary {
+        grid-column: span 1;
+      }
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    @media (min-width: 560px) {
+      .actions {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    button, .btn-link {
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 600;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: opacity 0.15s ease;
+      white-space: nowrap;
+    }
+    /* Hasil Unduhan Terakhir */
+    #resultCard { display: none; border-color: #065f46; }
+    #resultVideo {
+      width: 100%;
+      max-height: 220px;
+      border-radius: 8px;
+      background: #000;
+      margin-top: 8px;
+    }
+
+    /* Diagnostik Teknis Jujur */
+    .diag-box {
+      margin-top: 10px;
+      padding: 9px 11px;
+      background: #14110b;
+      border: 1px solid #453210;
+      border-radius: 9px;
+      font-size: 11.5px;
+      color: #fcd34d;
+      line-height: 1.45;
+      display: none;
+    }
+
+    /* Toast ringan */
+    #toast {
+      position: fixed;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      display: none;
+      z-index: 100;
+      max-width: calc(100vw - 24px);
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.45);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="logo">KV</div>
+        <div>
+          <h1>KodeVideo Studio</h1>
+          <p>Ubah kode HTML bebas menjadi video hingga 4K — ringan &amp; tanpa server</p>
+        </div>
+      </div>
+      <div class="badge" id="mimeBadge">Format: Mendeteksi...</div>
+    </div>
+  </header>
+
+  <main>
+    <!-- KOLOM PREVIEW (Tampil di atas pada layar HP) -->
+    <section class="col col-preview">
+      <div class="card">
+        <div class="card-header" style="margin-bottom:8px;">
+          <div class="card-title">Live Preview</div>
+          <span style="font-size:11px; color:var(--muted); font-family:var(--mono);" id="estSizeLabel">Est: ~3.1 MB</span>
+        </div>
+
+        <div class="preview-stage" id="previewStage">
+          <iframe id="previewFrame" title="Live Preview HTML" sandbox="allow-scripts allow-same-origin"></iframe>
+          <div id="recIndicator">● MEMPROSES 0%</div>
+          <div id="modeBadge">Mode: Menunggu...</div>
+        </div>
+
+        <div class="progress-meta">
+          <span id="timeLabel">0.00s / 5.00s</span>
+          <span id="statusLabel">Siap</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+
+        <div class="preview-controls">
+          <button id="runBtn" class="btn-primary" type="button">▶ Jalankan / Preview</button>
+          <button id="stopBtn" class="btn-secondary" type="button">⏹ Hentikan</button>
+          <button id="fullscreenBtn" class="btn-secondary" type="button">⛶ Fullscreen</button>
+        </div>
+
+        <div class="actions">
+          <div class="btn-group" style="width:100%;">
+            <button id="recordBtn" class="btn-record" type="button">⬇ Download Video</button>
+            <button id="cancelBtn" class="btn-cancel" type="button">■ Batal</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hasil Unduhan Terakhir -->
+      <div class="card" id="resultCard">
+        <div class="card-header">
+          <div>
+            <div class="card-title" style="color:#6ee7b7;">Video Berhasil Diunduh</div>
+            <div id="resultMeta" style="font-size:12px; color:var(--muted); margin-top:2px;">-</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Navigasi Khusus Layar HP (<= 768px) -->
+      <div class="mobile-tabs" role="tablist" aria-label="Menu Editor dan Pengaturan">
+        <button id="tabEditorBtn" class="tab-btn active" type="button" role="tab" aria-selected="true">📝 Editor Kode</button>
+        <button id="tabSettingsBtn" class="tab-btn" type="button" role="tab" aria-selected="false">⚙️ Pengaturan Video</button>
+      </div>
+
+      <!-- Panel Pengaturan Video -->
+      <div class="card tab-panel" id="settingsPanel">
+        <div class="card-header">
+          <div class="card-title">Pengaturan Video &amp; Ekspor</div>
+        </div>
+        <div class="controls-grid">
+          <div class="field">
+            <label for="aspectRatio">Rasio Aspek</label>
+            <select id="aspectRatio">
+              <option value="16:9">16:9 (Landscape)</option>
+              <option value="9:16">9:16 (Reels/HP)</option>
+              <option value="1:1">1:1 (Square)</option>
+              <option value="4:5">4:5 (Feed)</option>
+              <option value="4:3">4:3 (Klasik)</option>
+              <option value="21:9">21:9 (Sinematik)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="qualitySelect">Resolusi</label>
+            <select id="qualitySelect">
+              <option value="480">480p (Ringan)</option>
+              <option value="720" selected>720p (HD)</option>
+              <option value="1080">1080p (Full HD)</option>
+              <option value="1440">1440p (2K)</option>
+              <option value="2160">2160p (4K UHD)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fpsSelect">FPS</label>
+            <select id="fpsSelect">
+              <option value="24">24 FPS</option>
+              <option value="30" selected>30 FPS</option>
+              <option value="60">60 FPS</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="durationInput">Durasi (detik)</label>
+            <input id="durationInput" type="number" min="1" max="60" step="1" value="5" />
+          </div>
+          <div class="field">
+            <label for="bitrateSelect">Kualitas / Bitrate</label>
+            <select id="bitrateSelect">
+              <option value="auto" selected>Otomatis (Piksel × FPS)</option>
+              <option value="4">4 Mbps (Hemat)</option>
+              <option value="8">8 Mbps (Standar)</option>
+              <option value="12">12 Mbps (Bagus)</option>
+              <option value="16">16 Mbps (Tinggi)</option>
+              <option value="24">24 Mbps (Sangat Tinggi)</option>
+              <option value="32">32 Mbps (4K Maksimal)</option>
+            </select>
+          </div>
+        </div>
+        <div class="info-bar">
+          <span>Ekspor: <strong id="exportDimLabel">1280×720 @ 30fps • 5 Mbps</strong></span>
+          <span>Preview: <strong id="previewDimLabel">1280×720</strong></span>
+          <span>Bitrate: <strong id="bitrateLabel">5 Mbps</strong></span>
+        </div>
+        <div id="diagBox" class="diag-box"></div>
+      </div>
+    </section>
+
+    <!-- KOLOM EDITOR KODE HTML BEBAS -->
+    <section class="col col-editor">
+      <div class="card tab-panel active" id="editorPanel">
+        <div class="card-header">
+          <div class="card-title">Editor Kode HTML Bebas</div>
+        </div>
+        <div class="editor-toolbar">
+          <select id="presetSelect" aria-label="Pilih Preset">
+            <option value="cssGradient">Teks &amp; Gradien CSS</option>
+            <option value="canvasParticles">Animasi Canvas Partikel</option>
+            <option value="svgGeometry">Animasi SVG Geometri</option>
+          </select>
+          <button id="pasteBtn" class="btn-secondary" type="button" title="Tempel dari clipboard">📋 Paste</button>
+          <button id="clearBtn" class="btn-secondary" type="button" title="Kosongkan editor">🗑 Kosongkan</button>
+        </div>
+        <p class="editor-hint" style="margin-top:8px;">
+          Bebas tempel kode apa saja: dokumen <code>&lt;!DOCTYPE html&gt;</code>, potongan HTML + <code>&lt;style&gt;</code> + <code>&lt;script&gt;</code>, <code>&lt;canvas&gt;</code>, <code>&lt;svg&gt;</code>, atau CSS keyframe. Tanpa awalan wajib.
+        </p>
+        <textarea id="codeEditor" spellcheck="false" placeholder="Tempel kode HTML / CSS / JS bebas Anda di sini..."></textarea>
+        <div id="errorBox"></div>
+        <div class="note-box">
+          <strong>Tips Ekspor 4K:</strong> Kode dengan elemen <code>&lt;canvas&gt;</code> otomatis ditangkap langsung ke <em>offscreen canvas</em> 4K (paling tajam &amp; cepat). HTML/CSS/SVG biasa menggunakan <em>SVG foreignObject</em> yang ringan.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // Preset Contoh Ringan (Tanpa wajib awalan <!DOCTYPE html>)
+      // ============================================================
+      const PRESETS = {
+        cssGradient: `<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #0f172a, #1e1b4b, #0c4a6e);
+    background-size: 300% 300%;
+    animation: gerak 6s ease infinite;
+    font-family: sans-serif;
+    overflow: hidden;
+  }
+  @keyframes gerak {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  .judul {
+    text-align: center;
+    color: #fff;
+    animation: denyut 2.5s ease-in-out infinite;
+    padding: 0 16px;
+  }
+  .judul h1 {
+    font-size: 10vmin;
+    margin: 0;
+    letter-spacing: 0.08em;
+    text-shadow: 0 0 24px rgba(56, 189, 248, 0.7);
+  }
+  .judul p {
+    font-size: 4vmin;
+    color: #bae6fd;
+    margin-top: 12px;
+  }
+  @keyframes denyut {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+</style>
+<div class="judul">
+  <h1>KODEVIDEO</h1>
+  <p>HTML &amp; CSS Bebas ke Video</p>
+</div>`,
+
+        canvasParticles: `<canvas id="c"></canvas>
+<style>
+  body, html { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #050814; }
+  canvas { display: block; width: 100%; height: 100%; }
+</style>
+<script>
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const pts = Array.from({ length: 48 }, (_, i) => ({
+    a: i * 1.618,
+    r: 0.18 + (i % 5) * 0.08,
+    s: (i % 2 ? 1 : -1) * (0.4 + (i % 4) * 0.15)
+  }));
+
+  let t = 0;
+  function loop() {
+    t += 0.016;
+    const w = canvas.width, h = canvas.height;
+    const unit = Math.min(w, h);
+    ctx.fillStyle = 'rgba(5, 8, 20, 0.28)';
+    ctx.fillRect(0, 0, w, h);
+
+    const coords = pts.map(p => ({
+      x: w / 2 + Math.cos(t * p.s + p.a) * w * p.r,
+      y: h / 2 + Math.sin(t * p.s * 1.3 + p.a) * h * p.r
+    }));
+
+    ctx.lineWidth = Math.max(1, unit * 0.002);
+    for (let i = 0; i < coords.length; i++) {
+      for (let j = i + 1; j < coords.length; j++) {
+        const d = Math.hypot(coords[i].x - coords[j].x, coords[i].y - coords[j].y);
+        if (d < unit * 0.22) {
+          ctx.strokeStyle = 'rgba(56, 189, 248, ' + (1 - d / (unit * 0.22)) * 0.5 + ')';
+          ctx.beginPath();
+          ctx.moveTo(coords[i].x, coords[i].y);
+          ctx.lineTo(coords[j].x, coords[j].y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    ctx.fillStyle = '#e0f2fe';
+    for (const c of coords) {
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, Math.max(2, unit * 0.006), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    requestAnimationFrame(loop);
+  }
+  loop();
+<\/script>`,
+
+        svgGeometry: `<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    background: #080c18;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  svg { width: 80vmin; height: 80vmin; }
+  .spin-a { transform-origin: 100px 100px; animation: putar 8s linear infinite; }
+  .spin-b { transform-origin: 100px 100px; animation: putar 5s linear infinite reverse; }
+  @keyframes putar {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+</style>
+<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <rect class="spin-a" x="45" y="45" width="110" height="110" rx="14" fill="none" stroke="#38bdf8" stroke-width="4" />
+  <rect class="spin-b" x="62" y="62" width="76" height="76" rx="10" fill="none" stroke="#6366f1" stroke-width="4" />
+  <polygon class="spin-a" points="100,28 164,140 36,140" fill="none" stroke="#a855f7" stroke-width="3" />
+  <circle cx="100" cy="100" r="10" fill="#f8fafc" />
+</svg>`
+      };
+
+      // Elemen DOM
+      const codeEditorEl = document.getElementById('codeEditor');
+      const presetSelectEl = document.getElementById('presetSelect');
+      const pasteBtn = document.getElementById('pasteBtn');
+      const clearBtn = document.getElementById('clearBtn');
+      const errorBox = document.getElementById('errorBox');
+
+      const tabEditorBtn = document.getElementById('tabEditorBtn');
+      const tabSettingsBtn = document.getElementById('tabSettingsBtn');
+      const editorPanel = document.getElementById('editorPanel');
+      const settingsPanel = document.getElementById('settingsPanel');
+
+      const aspectRatioEl = document.getElementById('aspectRatio');
+      const qualitySelectEl = document.getElementById('qualitySelect');
+      const fpsSelectEl = document.getElementById('fpsSelect');
+      const durationInputEl = document.getElementById('durationInput');
+      const bitrateSelectEl = document.getElementById('bitrateSelect');
+      const exportDimLabel = document.getElementById('exportDimLabel');
+      const previewDimLabel = document.getElementById('previewDimLabel');
+      const bitrateLabel = document.getElementById('bitrateLabel');
+      const estSizeLabel = document.getElementById('estSizeLabel');
+      const mimeBadge = document.getElementById('mimeBadge');
+
+      const previewStage = document.getElementById('previewStage');
+      const previewFrame = document.getElementById('previewFrame');
+      const recIndicator = document.getElementById('recIndicator');
+      const modeBadge = document.getElementById('modeBadge');
+      const timeLabel = document.getElementById('timeLabel');
+      const statusLabel = document.getElementById('statusLabel');
+      const progressFill = document.getElementById('progressFill');
+
+      const runBtn = document.getElementById('runBtn');
+      const stopBtn = document.getElementById('stopBtn');
+      const fullscreenBtn = document.getElementById('fullscreenBtn');
+      const recordBtn = document.getElementById('recordBtn');
+      const cancelBtn = document.getElementById('cancelBtn');
+
+      const resultCard = document.getElementById('resultCard');
+      const resultMeta = document.getElementById('resultMeta');
+      const diagBox = document.getElementById('diagBox');
+      const toastEl = document.getElementById('toast');
+
+      // State
+      let isRendering = false;
+      let cancelRequested = false;
+      let activeRecorder = null;
+      let activeStream = null;
+      let currentBlobUrl = null;
+      let toastTimer = null;
+      let frameErrors = [];
+
+      // Tab navigasi mobile
+      function setMobileTab(tab) {
+        const isEditor = tab === 'editor';
+        tabEditorBtn.classList.toggle('active', isEditor);
+        tabEditorBtn.setAttribute('aria-selected', String(isEditor));
+        tabSettingsBtn.classList.toggle('active', !isEditor);
+        tabSettingsBtn.setAttribute('aria-selected', String(!isEditor));
+        editorPanel.classList.toggle('active', isEditor);
+        settingsPanel.classList.toggle('active', !isEditor);
+      }
+      tabEditorBtn.addEventListener('click', () => setMobileTab('editor'));
+      tabSettingsBtn.addEventListener('click', () => setMobileTab('settings'));
+
+      // Utilitas Toast
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.style.display = 'block';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toastEl.style.display = 'none'; }, 3000);
+      }
+
+      // Deteksi MIME type terbaik
+      function getBestMimeType() {
+        if (typeof MediaRecorder === 'undefined') return '';
+        const list = [
+          'video/webm;codecs=vp9',
+          'video/webm;codecs=vp8',
+          'video/webm',
+          'video/mp4'
+        ];
+        for (const m of list) {
+          if (MediaRecorder.isTypeSupported(m)) return m;
+        }
+        return '';
+      }
+      const bestMime = getBestMimeType();
+      mimeBadge.textContent = 'Format: ' + (bestMime ? bestMime.split(';')[0].replace('video/', '').toUpperCase() : 'Tidak Didukung');
+
+      function even(n) {
+        const v = Math.round(n);
+        return v % 2 === 0 ? v : v + 1;
+      }
+
+      function getExportDimensions() {
+        const ratio = aspectRatioEl.value;
+        const base = parseInt(qualitySelectEl.value, 10) || 720;
+        let w = base, h = base;
+        if (ratio === '16:9') { h = base; w = base * (16 / 9); }
+        else if (ratio === '9:16') { w = base; h = base * (16 / 9); }
+        else if (ratio === '1:1') { w = base; h = base; }
+        else if (ratio === '4:5') { w = base; h = base * (5 / 4); }
+        else if (ratio === '4:3') { h = base; w = base * (4 / 3); }
+        else if (ratio === '21:9') { h = base; w = base * (21 / 9); }
+        return { width: even(w), height: even(h) };
+      }
+
+      function getFps() {
+        return parseInt(fpsSelectEl.value, 10) || 30;
+      }
+
+      function getDuration() {
+        const v = parseFloat(durationInputEl.value);
+        if (isNaN(v) || v < 1) return 1;
+        if (v > 60) return 60;
+        return Math.round(v);
+      }
+
+      // Bitrate otomatis proporsional terhadap luas piksel × FPS × faktor kualitas
+      function getAutoBitrateMbps(width, height, fps) {
+        const refPixels = 1280 * 720; // 921,600 piksel (720p)
+        const refFps = 30;
+        const qualityFactor = 5.0; // Mbps referensi untuk 720p @ 30fps
+        const pixelRatio = (width * height) / refPixels;
+        const fpsRatio = fps / refFps;
+        const rawMbps = qualityFactor * pixelRatio * Math.pow(fpsRatio, 0.75);
+        const clamped = Math.max(1.5, Math.min(45, rawMbps));
+        return Math.round(clamped * 10) / 10;
+      }
+
+      function getEffectiveBitrateMbps(width, height, fps) {
+        const chosen = bitrateSelectEl.value;
+        if (chosen === 'auto') return getAutoBitrateMbps(width, height, fps);
+        const parsed = parseFloat(chosen);
+        return isNaN(parsed) ? getAutoBitrateMbps(width, height, fps) : parsed;
+      }
+
+      // Diagnostik teknis jujur untuk resolusi tinggi (4K), FPS, dan codec
+      function updateDiagnostics(width, height, fps, bitrateMbps) {
+        const notes = [];
+        if (!bestMime) {
+          notes.push('MediaRecorder tidak didukung di browser ini; ekspor video tidak dapat dijalankan.');
+        } else if (bestMime.includes('mp4')) {
+          notes.push('Browser memakai MP4; kompatibilitas 4K/60fps bergantung pada encoder hardware perangkat.');
+        }
+
+        const totalPixels = width * height;
+        if (totalPixels >= 3840 * 2160) {
+          notes.push('Target 4K (' + width + '×' + height + '): beberapa browser/HP membatasi ukuran kanvas atau encoder 4K sehingga hasil aktual dapat turun atau frame melambat.');
+        } else if (totalPixels >= 2560 * 1440) {
+          notes.push('Target 2K (' + width + '×' + height + '): pastikan perangkat memiliki cukup memori bebas saat merender.');
+        }
+
+        if (fps >= 60 && totalPixels >= 1920 * 1080) {
+          notes.push('60 FPS pada resolusi tinggi membutuhkan waktu render lebih lama di perangkat mobile.');
+        }
+
+        if (notes.length > 0) {
+          diagBox.innerHTML = '<strong>Catatan Teknis:</strong><br>• ' + notes.join('<br>• ');
+          diagBox.style.display = 'block';
+        } else {
+          diagBox.style.display = 'none';
+          diagBox.textContent = '';
+        }
+      }
+
+      // Perbarui ukuran iframe preview secara responsif & pas di layar HP
+      function updatePreviewLayout() {
+        const exp = getExportDimensions();
+        const fps = getFps();
+        const mbps = getEffectiveBitrateMbps(exp.width, exp.height, fps);
+        const duration = getDuration();
+
+        // Samakan ukuran logis iframe preview dengan rasio aspek & resolusi ekspor (maks 1280px agar ringan)
+        const maxLogical = 1280;
+        const longest = Math.max(exp.width, exp.height);
+        const logicalScale = longest > maxLogical ? (maxLogical / longest) : 1;
+        const lw = even(exp.width * logicalScale);
+        const lh = even(exp.height * logicalScale);
+
+        previewFrame.style.width = lw + 'px';
+        previewFrame.style.height = lh + 'px';
+
+        const stageRect = previewStage.getBoundingClientRect();
+        const availW = Math.max(120, stageRect.width - 16);
+        const availH = Math.max(120, stageRect.height - 16);
+        const scale = Math.min(availW / lw, availH / lh, 1);
+        previewFrame.style.transform = `scale(${scale.toFixed(4)})`;
+
+        exportDimLabel.textContent = `${exp.width}×${exp.height} @ ${fps}fps • ${mbps} Mbps`;
+        previewDimLabel.textContent = `${lw}×${lh} (${Math.round(scale * 100)}%)`;
+        bitrateLabel.textContent = `${mbps} Mbps${bitrateSelectEl.value === 'auto' ? ' (Auto)' : ''}`;
+        timeLabel.textContent = `0.00s / ${duration.toFixed(2)}s`;
+
+        const estMB = (mbps * duration) / 8;
+        estSizeLabel.textContent = `Est: ~${estMB.toFixed(1)} MB`;
+
+        updateDiagnostics(exp.width, exp.height, fps, mbps);
+      }
+
+      function getEffectiveBitrateMbps(width, height, fps) {
+        const chosen = bitrateSelectEl.value;
+        if (chosen === 'auto') return getAutoBitrateMbps(width, height, fps);
+        const parsed = parseFloat(chosen);
+        return isNaN(parsed) ? getAutoBitrateMbps(width, height, fps) : parsed;
+      }
+
+      // Perbarui ukuran iframe preview secara responsif & pas di layar HP
+      function updatePreviewLayout() {
+        const exp = getExportDimensions();
+        const fps = getFps();
+        const mbps = getEffectiveBitrateMbps(exp.width, exp.height, fps);
+        const duration = getDuration();
+
+        const maxLogical = 1280;
+        const longest = Math.max(exp.width, exp.height);
+        const logicalScale = longest > maxLogical ? (maxLogical / longest) : 1;
+        const lw = even(exp.width * logicalScale);
+        const lh = even(exp.height * logicalScale);
+
+        previewFrame.style.width = lw + 'px';
+        previewFrame.style.height = lh + 'px';
+
+        const stageRect = previewStage.getBoundingClientRect();
+        const availW = Math.max(120, stageRect.width - 16);
+        const availH = Math.max(120, stageRect.height - 16);
+        const scale = Math.min(availW / lw, availH / lh, 1);
+        previewFrame.style.transform = `scale(${scale.toFixed(4)})`;
+
+        exportDimLabel.textContent = `${exp.width}×${exp.height} @ ${fps}fps • ${mbps} Mbps`;
+        previewDimLabel.textContent = `${lw}×${lh} (${Math.round(scale * 100)}%)`;
+        bitrateLabel.textContent = `${mbps} Mbps${bitrateSelectEl.value === 'auto' ? ' (Auto)' : ''}`;
+        timeLabel.textContent = `0.00s / ${duration.toFixed(2)}s`;
+
+        const estMB = (mbps * duration) / 8;
+        estSizeLabel.textContent = `Est: ~${estMB.toFixed(1)} MB`;
+      }
+
+      // Skrip pelapor error otomatis di dalam iframe
+      const ERROR_REPORTER_SCRIPT = `<script>
+(function(){
+  window.addEventListener('error', function(e){
+    try {
+      parent.postMessage({
+        type: 'kv-iframe-error',
+        msg: (e.message || 'Error') + (e.lineno ? ' (baris ' + e.lineno + ')' : '')
+      }, '*');
+    } catch(_) {}
+  });
+  window.addEventListener('unhandledrejection', function(e){
+    try {
+      var r = e.reason;
+      parent.postMessage({
+        type: 'kv-iframe-error',
+        msg: 'Promise Rejection: ' + (r && r.message ? r.message : String(r))
+      }, '*');
+    } catch(_) {}
+  });
+})();
+<\/script>`;
+
+      function buildFullHtml(rawCode) {
+        const trimmed = (rawCode || '').trim();
+        const hasHtmlTag = /<html[\s>]/i.test(trimmed);
+        const hasDoctype = /<!doctype\s+html/i.test(trimmed);
+
+        if (hasHtmlTag || hasDoctype) {
+          if (/<head[\s>]/i.test(trimmed)) {
+            return trimmed.replace(/<head[^>]*>/i, (m) => m + '\n' + ERROR_REPORTER_SCRIPT);
+          }
+          return ERROR_REPORTER_SCRIPT + '\n' + trimmed;
+        }
+
+        return `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  ${ERROR_REPORTER_SCRIPT}
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
+  </style>
+</head>
+<body>
+${rawCode}
+</body>
+</html>`;
+      }
+
+      window.addEventListener('message', (e) => {
+        if (e.data && e.data.type === 'kv-iframe-error') {
+          frameErrors.push(e.data.msg);
+          if (frameErrors.length > 6) frameErrors.shift();
+          errorBox.textContent = '[Error di Preview] ' + frameErrors.join('\n');
+          errorBox.style.display = 'block';
+        }
+      });
+
+      function detectCaptureMode() {
+        try {
+          const doc = previewFrame.contentDocument;
+          if (!doc) return 'unknown';
+          if (doc.querySelector('canvas')) return 'canvas';
+          if (doc.querySelector('svg')) return 'svg';
+          return 'html';
+        } catch (_) {
+          return 'html';
+        }
+      }
+
+      function updateModeBadge() {
+        const mode = detectCaptureMode();
+        if (mode === 'canvas') modeBadge.textContent = 'Mode: Canvas Langsung (4K Tajam)';
+        else if (mode === 'svg') modeBadge.textContent = 'Mode: SVG (foreignObject)';
+        else modeBadge.textContent = 'Mode: HTML/CSS (foreignObject)';
+      }
+
+      function runPreview() {
+        frameErrors = [];
+        errorBox.style.display = 'none';
+        errorBox.textContent = '';
+
+        updatePreviewLayout();
+        previewFrame.srcdoc = buildFullHtml(codeEditorEl.value);
+        statusLabel.textContent = 'Berjalan';
+
+        setTimeout(updateModeBadge, 150);
+      }
+
+      function stopPreview() {
+        previewFrame.srcdoc = '<!DOCTYPE html><html><body style="margin:0;background:#050811;color:#64748b;display:flex;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;font-size:14px;">Preview dihentikan</body></html>';
+        modeBadge.textContent = 'Mode: Dihentikan';
+        statusLabel.textContent = 'Dihentikan';
+      }
+
+      function revokeOldUrl() {
+        if (currentBlobUrl) {
+          URL.revokeObjectURL(currentBlobUrl);
+          currentBlobUrl = null;
+        }
+      }
+
+      function renderDomToCanvas(ctx, width, height) {
+        return new Promise((resolve) => {
+          try {
+            const doc = previewFrame.contentDocument;
+            if (!doc || !doc.documentElement) {
+              resolve(false);
+              return;
+            }
+            const serialized = new XMLSerializer().serializeToString(doc.documentElement);
+            const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
+              <foreignObject width="100%" height="100%">
+                ${serialized}
+              </foreignObject>
+            </svg>`;
+            const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+            const url = URL.createObjectURL(svgBlob);
+            const img = new Image();
+            img.onload = () => {
+              ctx.drawImage(img, 0, 0, width, height);
+              URL.revokeObjectURL(url);
+              resolve(true);
+            };
+            img.onerror = () => {
+              URL.revokeObjectURL(url);
+              resolve(false);
+            };
+            img.src = url;
+          } catch (_) {
+            resolve(false);
+          }
+        });
+      }
+
+      async function startExport() {
+        if (isRendering) return;
+        if (!bestMime) {
+          showToast('Browser Anda tidak mendukung MediaRecorder API.');
+          return;
+        }
+
+        if (!previewFrame.srcdoc || modeBadge.textContent.includes('Dihentikan')) {
+          runPreview();
+          await new Promise((r) => setTimeout(r, 300));
+        }
+
+        const exp = getExportDimensions();
+        const fps = getFps();
+        const duration = getDuration();
+        const bitrateMbps = getEffectiveBitrateMbps(exp.width, exp.height, fps);
+        const totalFrames = Math.max(1, Math.round(duration * fps));
+        const mode = detectCaptureMode();
+
+        const offCanvas = document.createElement('canvas');
+        offCanvas.width = exp.width;
+        offCanvas.height = exp.height;
+        const offCtx = offCanvas.getContext('2d', { alpha: false });
+
+        const chunks = [];
+        cancelRequested = false;
+        isRendering = true;
+
+        recordBtn.disabled = true;
+        cancelBtn.style.display = 'inline-flex';
+        recIndicator.style.display = 'block';
+        statusLabel.textContent = `Frame 0/${totalFrames}`;
+
+        try {
+          activeStream = offCanvas.captureStream(fps);
+          const recorder = new MediaRecorder(activeStream, {
+            mimeType: bestMime,
+            videoBitsPerSecond: Math.round(bitrateMbps * 1_000_000)
+          });
+          activeRecorder = recorder;
+
+          recorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) chunks.push(e.data);
+          };
+          const donePromise = new Promise((resolve) => {
+            recorder.onstop = resolve;
+          });
+
+          recorder.start();
+
+          const frameIntervalMs = 1000 / fps;
+          let fallbackNotified = false;
+
+          for (let f = 0; f < totalFrames; f++) {
+            if (cancelRequested) break;
+
+            const frameStart = performance.now();
+            let drew = false;
+
+            if (mode === 'canvas') {
+              const srcCanvas = previewFrame.contentDocument && previewFrame.contentDocument.querySelector('canvas');
+              if (srcCanvas && srcCanvas.width > 0 && srcCanvas.height > 0) {
+                offCtx.fillStyle = '#000';
+                offCtx.fillRect(0, 0, exp.width, exp.height);
+                // Gambar <canvas> sumber ke offscreen canvas targetW × targetH
+                offCtx.drawImage(srcCanvas, 0, 0, exp.width, exp.height);
+                drew = true;
+              }
+            }
+
+            if (!drew) {
+              const ok = await renderDomToCanvas(offCtx, exp.width, exp.height);
+              if (!ok && !fallbackNotified) {
+                fallbackNotified = true;
+                offCtx.fillStyle = '#090d16';
+                offCtx.fillRect(0, 0, exp.width, exp.height);
+                offCtx.fillStyle = '#e2e8f0';
+                offCtx.font = `bold ${Math.round(exp.height * 0.04)}px sans-serif`;
+                offCtx.textAlign = 'center';
+                offCtx.fillText('Fallback: gunakan <canvas> atau SVG sederhana untuk ekspor 4K mulus.', exp.width / 2, exp.height / 2);
+              }
+            }
+
+            const pct = Math.round(((f + 1) / totalFrames) * 100);
+            const t = Math.min(duration, (f + 1) / fps);
+            progressFill.style.width = pct + '%';
+            recIndicator.textContent = `● MEMPROSES ${pct}%`;
+            statusLabel.textContent = `Frame ${f + 1}/${totalFrames}`;
+            timeLabel.textContent = `${t.toFixed(2)}s / ${duration.toFixed(2)}s`;
+
+            // Hentikan perekaman tepat setelah mencapai durasi target
+            if (t >= duration || (f + 1) >= totalFrames) {
+              break;
+            }
+
+            const elapsed = performance.now() - frameStart;
+            const wait = Math.max(0, frameIntervalMs - elapsed);
+            if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+          }
+
+          if (recorder.state !== 'inactive') recorder.stop();
+          await donePromise;
+
+          if (activeStream) {
+            activeStream.getTracks().forEach((tr) => tr.stop());
+            activeStream = null;
+          }
+
+          if (cancelRequested) {
+            statusLabel.textContent = 'Render dibatalkan';
+            showToast('Proses unduh dibatalkan.');
+          } else {
+            const ext = bestMime.includes('mp4') ? 'mp4' : 'webm';
+            const blob = new Blob(chunks, { type: bestMime });
+
+            revokeOldUrl();
+            currentBlobUrl = URL.createObjectURL(blob);
+
+            const fileName = `kodevideo-${exp.width}x${exp.height}-${fps}fps.${ext}`;
+            const mb = (blob.size / (1024 * 1024)).toFixed(2);
+
+            const autoLink = document.createElement('a');
+            autoLink.href = currentBlobUrl;
+            autoLink.download = fileName;
+            document.body.appendChild(autoLink);
+            autoLink.click();
+            document.body.removeChild(autoLink);
+
+            // Bersihkan memori Blob otomatis setelah browser memulai unduhan
+            setTimeout(revokeOldUrl, 3000);
+
+            resultMeta.textContent = `${fileName} • ${bitrateMbps} Mbps • ${mb} MB`;
+            resultCard.style.display = 'block';
+            statusLabel.textContent = `Selesai (${totalFrames}/${totalFrames})`;
+
+            showToast(`Video ${fileName} berhasil diunduh (${mb} MB)!`);
+            resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        } catch (err) {
+          statusLabel.textContent = 'Gagal';
+          errorBox.textContent = '[Error Render] ' + (err && err.message ? err.message : String(err));
+          errorBox.style.display = 'block';
+          showToast('Gagal merender video.');
+        } finally {
+          isRendering = false;
+          activeRecorder = null;
+          recordBtn.disabled = false;
+          cancelBtn.style.display = 'none';
+          recIndicator.style.display = 'none';
+          offCanvas.width = 0;
+          offCanvas.height = 0;
+        }
+      }
+
+      // Event Listeners
+      [aspectRatioEl, qualitySelectEl, fpsSelectEl, durationInputEl, bitrateSelectEl].forEach((el) => {
+        el.addEventListener('change', updatePreviewLayout);
+        el.addEventListener('input', updatePreviewLayout);
+      });
+
+      presetSelectEl.addEventListener('change', () => {
+        codeEditorEl.value = PRESETS[presetSelectEl.value];
+        runPreview();
+      });
+
+      runBtn.addEventListener('click', runPreview);
+      stopBtn.addEventListener('click', stopPreview);
+
+      fullscreenBtn.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          previewStage.requestFullscreen().catch(() => showToast('Fullscreen tidak didukung browser ini.'));
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+
+      pasteBtn.addEventListener('click', async () => {
+        try {
+          if (navigator.clipboard && navigator.clipboard.readText) {
+            const txt = await navigator.clipboard.readText();
+            if (txt) {
+              codeEditorEl.value = txt;
+              runPreview();
+              showToast('Kode berhasil ditempel & dijalankan.');
+              return;
+            }
+          }
+          codeEditorEl.focus();
+          showToast('Tekan lama lalu pilih Tempel di editor.');
+        } catch (_) {
+          codeEditorEl.focus();
+          showToast('Tekan lama lalu pilih Tempel di editor.');
+        }
+      });
+
+      clearBtn.addEventListener('click', () => {
+        codeEditorEl.value = '';
+        errorBox.style.display = 'none';
+        codeEditorEl.focus();
+        showToast('Editor dikosongkan.');
+      });
+
+      codeEditorEl.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          runPreview();
+        }
+      });
+
+      recordBtn.addEventListener('click', startExport);
+
+      cancelBtn.addEventListener('click', () => {
+        cancelRequested = true;
+        if (activeRecorder && activeRecorder.state !== 'inactive') {
+          activeRecorder.stop();
+        }
+      });
+
+      window.addEventListener('resize', updatePreviewLayout);
+      document.addEventListener('fullscreenchange', () => setTimeout(updatePreviewLayout, 80));
+      window.addEventListener('beforeunload', revokeOldUrl);
+
+      // Inisialisasi awal
+      codeEditorEl.value = PRESETS.cssGradient;
+      updatePreviewLayout();
+      runPreview();
+    })();
+  </script>
+</body>
+</html>
